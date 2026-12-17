@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet, Text, TouchableOpacity, View, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View, ScrollView, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
 import { Button } from './src/components/Button';
 import { styles } from './App.styles';
 import { currencies } from './src/constants/currencies';
@@ -18,18 +18,32 @@ const [loading, setLoading] = useState(false);
 const [exchangeRate, setExchangeRate] = useState(null);
 
 async function fetchExchangeRate() {
-  const data = await exchangeRateApi(fromCurrency)
-  const rate = data.rates[toCurrency]
-  setExchangeRate(rate)
+  try {
+    setLoading(true)
+    if (!amount) return
 
-  const convertedAmount = convertCurrency(amount, rate)
-  setResult(convertedAmount)
-  // console.log(data);
-  // console.log("Amount " + amount);
-  // console.log("Rate: " + rate);
-  // console.log("Result " + (rate * amount));
+    const data = await exchangeRateApi(fromCurrency)
+    const rate = data.rates[toCurrency]
+    setExchangeRate(rate)
 
+    const convertedAmount = convertCurrency(amount, rate)
+    setResult(convertedAmount)
+    // console.log(data);
+    // console.log("Amount " + amount);
+    // console.log("Rate: " + rate);
+    // console.log("Result " + (rate * amount));
+  } catch (error) {
+    alert("Erro, tente novamente!")
+  } finally {
+    setLoading(false)
+  }
 }
+
+  function swapCurrency() {
+    setFromCurrency(toCurrency)
+    setToCurrency(fromCurrency)
+    setResult('')
+  }
 
   return (
     <KeyboardAvoidingView style={styles.container}
@@ -63,11 +77,11 @@ async function fetchExchangeRate() {
 
             <Input label="Valor: " value={amount} onChangeText={setAmount} />
 
-            <TouchableOpacity style={styles.swapButton}>
+            <TouchableOpacity style={styles.swapButton} onPress={swapCurrency}>
               <Text style={styles.swapButtonText}>
                 ⇅
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> 
             <Text style={styles.label} >Para:</Text>
             <View style={styles.currencyGrid}>
               {currencies.map(currency => (
@@ -83,12 +97,17 @@ async function fetchExchangeRate() {
             </View>
           </View>
           <TouchableOpacity 
-            style={styles.convertButton}
+            style={[styles.convertButton, (!amount || loading) && styles.convertButtondisable]}
             onPress={fetchExchangeRate}
+            disabled={!amount || loading}
           >
-            <Text style={styles.swapButtonText}>
+            {loading ? (
+              <ActivityIndicator color="white" />
+            ): ( 
+              <Text style={styles.swapButtonText}>
               Converter
-            </Text>
+              </Text>
+            )}
           </TouchableOpacity>
           <ResultCard
             exchangeRate={exchangeRate}
