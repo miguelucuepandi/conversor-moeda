@@ -6,12 +6,29 @@ import { currencies } from './src/constants/currencies';
 import { Input } from './src/components/Input';
 import { ResultCard } from './src/components/ResultCard';
 import { exchangeRateApi } from './src/services/api'
+import { useState } from 'react';
+import { convertCurrency } from './src/utils/convertCurrency';
 
-export default function App() {
+export default function App() { 
+const [amount, setAmount] = useState(0);
+const [fromCurrency, setFromCurrency] = useState('USD');
+const [toCurrency, setToCurrency] = useState('BRL');
+const [result, setResult] = useState('');
+const [loading, setLoading] = useState(false);
+const [exchangeRate, setExchangeRate] = useState(null);
 
 async function fetchExchangeRate() {
-  const data = await exchangeRateApi('BRL')
-  console.log(data);
+  const data = await exchangeRateApi(fromCurrency)
+  const rate = data.rates[toCurrency]
+  setExchangeRate(rate)
+
+  const convertedAmount = convertCurrency(amount, rate)
+  setResult(convertedAmount)
+  // console.log(data);
+  // console.log("Amount " + amount);
+  // console.log("Rate: " + rate);
+  // console.log("Result " + (rate * amount));
+
 }
 
   return (
@@ -36,15 +53,19 @@ async function fetchExchangeRate() {
                 <Button
                   variant='primary'
                   key={currency.code}
-                  currency={currency}
+                  currency={currency} 
+                  onPress={() => setFromCurrency(currency.code)}
+                  isSelected={fromCurrency === currency.code}
                 >
                 </Button>
               ))}
             </View>
-            <Input label="Valor: " />
+
+            <Input label="Valor: " value={amount} onChangeText={setAmount} />
+
             <TouchableOpacity style={styles.swapButton}>
               <Text style={styles.swapButtonText}>
-                ==
+                ⇅
               </Text>
             </TouchableOpacity>
             <Text style={styles.label} >Para:</Text>
@@ -54,6 +75,8 @@ async function fetchExchangeRate() {
                   variant='secondary'
                   key={currency.code}
                   currency={currency}
+                  onPress={() => setToCurrency(currency.code)}
+                  isSelected={toCurrency === currency.code}
                 >
                 </Button>
               ))}
@@ -67,7 +90,13 @@ async function fetchExchangeRate() {
               Converter
             </Text>
           </TouchableOpacity>
-          <ResultCard />
+          <ResultCard
+            exchangeRate={exchangeRate}
+            result={result}
+            fromCurrency={fromCurrency}
+            toCurrency={toCurrency}
+            currencies={currencies}
+          />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

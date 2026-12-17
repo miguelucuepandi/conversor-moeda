@@ -3,7 +3,7 @@ import { colors } from "../../styles/colors"
 
 export const styles = StyleSheet.create({
     button: {
-        backgroundColor: colors.primary,
+        backgroundColor: colors.inputBackground,
         paddingHorizontal: 16,
         paddingVertical: 8,
         margin: 4,
